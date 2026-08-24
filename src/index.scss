@@ -1,0 +1,12 @@
+$mainFont: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+$mainColor: #333;
+
+body {
+  font-family: $mainFont;
+  margin: auto;
+  padding: 2rem;
+}
+
+tbody th {
+  text-align: left;
+}
