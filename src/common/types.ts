@@ -42,6 +42,19 @@ type NoSongsScreenProps = {
     setOpenedDir: (dir: string) => void;
 }
 
+type SongScreenProps = {
+    albumsList: Album[];
+    artistsList: Artist[];
+    initSongQueue: (index: number, list: Song[]) => void;
+    selectedAlbumIndex: number;
+    setSelectedAlbumIndex: (index: number) => void;
+    selectedArtistIndex: number;
+    setSelectedArtistIndex: (index: number) => void;
+    selectedSongIndex: number;
+    songQueue: number[];
+    songsList: Song[];
+};
+
 export type {
     AlbumListProps,
     ArtistScreenProps,
@@ -49,4 +62,5 @@ export type {
     LibraryProps,
     MainScreenProps,
     NoSongsScreenProps,
+    SongScreenProps,
 };

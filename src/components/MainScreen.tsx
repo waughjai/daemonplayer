@@ -2,8 +2,8 @@ import { useState } from 'react';
 import ArtistScreen from './ArtistScreen';
 import AlbumScreen from './AlbumScreen';
 import AlbumList from './AlbumList';
-import SongList from './SongList';
 import type { MainScreenProps } from '../common/types';
+import { SongScreen } from './SongScreen';
 
 export default function MainScreen(props: MainScreenProps) {
     const {
@@ -58,7 +58,7 @@ export default function MainScreen(props: MainScreenProps) {
             selectedArtistIndex={ selectedArtistIndex }
             selectedSongIndex={ selectedSongIndex }
             setSelectedAlbumIndex={ updateSelectedAlbumIndex }
-            setSelectedArtistIndex={ setSelectedArtistIndex }
+            setSelectedArtistIndex={ updateSelectedArtistIndex }
             songQueue={ songQueue }
             songsList={ songsList }
         /> }
@@ -75,7 +75,7 @@ export default function MainScreen(props: MainScreenProps) {
                 <button disabled={ screen === 'albums' } onClick={ () => setScreen('albums') }>Albums</button>
             </nav>
             { screen === 'albums' && <AlbumList albumsList={ albumsList } artistsList={ artistsList } /> }
-            { screen === 'songs' && <SongList
+            { screen === 'songs' && <SongScreen
                 albumsList={ albumsList }
                 artistsList={ artistsList }
                 initSongQueue={ initSongQueue }
