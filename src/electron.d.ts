@@ -31,6 +31,8 @@ interface Album {
   } | null;
 }
 
+type Artist = string;
+
 interface ImportedData {
   dir?: string;
   songs: Song[];

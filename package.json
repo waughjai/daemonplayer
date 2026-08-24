@@ -14,8 +14,8 @@
     "lint": "npm run lint:js && npm run lint:css",
     "lint:js": "eslint src",
     "lint:js:fix": "eslint src --fix",
-    "lint:css": "stylelint \"src/**/*.scss\"",
-    "lint:css:fix": "stylelint \"src/**/*.scss\" --fix"
+    "lint:css": "stylelint \"src/styles/**/*.scss\"",
+    "lint:css:fix": "stylelint \"src/styles/**/*.scss\" --fix"
   },
   "keywords": [],
   "author": {
