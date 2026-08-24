@@ -13,7 +13,10 @@ type LibraryProps = {
     songsList: Song[];
 };
 
-type ArtistScreenProps = Pick<LibraryProps, 'albumsList' | 'artistsList' | 'selectedArtistIndex' | 'setSelectedAlbumIndex' | 'setSelectedArtistIndex'>;
+type ArtistScreenProps = Pick<
+    LibraryProps,
+    'albumsList' | 'artistsList' | 'selectedArtistIndex' | 'setSelectedAlbumIndex' | 'setSelectedArtistIndex'
+>;
 type AlbumListProps = Pick<LibraryProps, 'albumsList' | 'artistsList'>;
 
 function bytesToBase64(bytes: Uint8Array) {
@@ -35,17 +38,24 @@ function ArtistScreen(props: ArtistScreenProps) {
     } = props;
 
     const artist = artistsList[selectedArtistIndex];
-    const albums = albumsList.filter(album => album.artist === selectedArtistIndex).sort((a, b) => Number(a.year || 0) - Number(b.year || 0));
+    const albums = albumsList
+        .filter(album => album.artist === selectedArtistIndex)
+        .sort((a, b) => Number(a.year || 0) - Number(b.year || 0));
 
     return <div>
         <h2>{ artist }</h2>
         <div>
             { albums.map((album, index) => (
-                <button key={index} onClick={() => setSelectedAlbumIndex(album.index)}>
+                <button key={ index } onClick={ () => setSelectedAlbumIndex(album.index) }>
                     <h3>{ album.title }</h3>
                     <div>{ album.year }</div>
                     { album.picture && <figure>
-                        <img src={`data:${album.picture.format};base64,${album.picture.data}`} alt="Album Art" width="200" height="200" />
+                        <img
+                            src={ `data:${album.picture.format};base64,${album.picture.data}` }
+                            alt="Album Art"
+                            width="200"
+                            height="200"
+                        />
                     </figure> }
                 </button>
             )) }
@@ -69,26 +79,33 @@ function AlbumScreen(props: LibraryProps) {
     } = props;
 
     const album = albumsList[selectedAlbumIndex];
-    const trackList = songsList.filter(song => song.album === selectedAlbumIndex).sort((a, b) => (a.track || 0) - (b.track || 0));
+    const trackList = songsList
+        .filter(song => song.album === selectedAlbumIndex)
+        .sort((a, b) => (a.track || 0) - (b.track || 0));
 
     return <div>
         <h2>{ album.title }</h2>
         <h3>{ album.artist !== -1 && artistsList[album.artist] }</h3>
         <div>{ album.year }</div>
         { album.picture && <figure>
-            <img src={`data:${album.picture.format};base64,${album.picture.data}`} alt="Album Art" width="200" height="200" />
+            <img
+                src={ `data:${album.picture.format};base64,${album.picture.data}` }
+                alt="Album Art"
+                width="200"
+                height="200"
+            />
         </figure> }
         <SongList
-            albumsList={albumsList}
-            artistsList={artistsList}
-            initSongQueue={initSongQueue}
-            selectedAlbumIndex={selectedAlbumIndex}
-            selectedArtistIndex={selectedArtistIndex}
-            selectedSongIndex={selectedSongIndex}
-            setSelectedAlbumIndex={setSelectedAlbumIndex}
-            setSelectedArtistIndex={setSelectedArtistIndex}
-            songQueue={songQueue}
-            songsList={trackList}
+            albumsList={ albumsList }
+            artistsList={ artistsList }
+            initSongQueue={ initSongQueue }
+            selectedAlbumIndex={ selectedAlbumIndex }
+            selectedArtistIndex={ selectedArtistIndex }
+            selectedSongIndex={ selectedSongIndex }
+            setSelectedAlbumIndex={ setSelectedAlbumIndex }
+            setSelectedArtistIndex={ setSelectedArtistIndex }
+            songQueue={ songQueue }
+            songsList={ trackList }
         />
         <button onClick={ () => setSelectedAlbumIndex(-1) }>Back to Library</button>
     </div>;
@@ -100,12 +117,17 @@ function AlbumList(props: AlbumListProps) {
     return <div>
         <h2>Albums</h2>
         { albumsList.length > 0 && <ul>
-            {albumsList.map((album, index) => (
-                <li key={index}>
-                    {album.picture && <img src={`data:${album.picture.format};base64,${album.picture.data}`} alt="Album Art" width="50" height="50" />}
-                    {album.title} - {album.artist !== -1 && artistsList[album.artist]}
+            { albumsList.map((album, index) => (
+                <li key={ index }>
+                    { album.picture && <img
+                        src={ `data:${album.picture.format};base64,${album.picture.data}` }
+                        alt="Album Art"
+                        width="50"
+                        height="50"
+                    /> }
+                    { album.title } - { album.artist !== -1 && artistsList[album.artist] }
                 </li>
-            ))}
+            )) }
         </ul> }
     </div>;
 }
@@ -135,14 +157,35 @@ function SongList(props: LibraryProps) {
                 </tr>
             </thead>
             <tbody>
-            {songsList.map((file, index) => (
-                <tr key={index}>
+            { songsList.map((file, index) => (
+                <tr key={ index }>
                     <td>{ file.track }</td>
-                    <th><button disabled={ file.index === songQueue[selectedSongIndex] } onClick={() => initSongQueue(index, songsList)}>{file.title !== '' ? file.title : file.filename}</button></th>
-                    <td>{file.album !== -1 && <button disabled={ selectedAlbumIndex === file.album } onClick={() => setSelectedAlbumIndex(file.album)}>{ albumsList[file.album].title}</button> }</td>
-                    <td>{file.artist !== -1 && <button disabled={ selectedArtistIndex === file.artist } onClick={() => setSelectedArtistIndex(file.artist)}>{ artistsList[file.artist]}</button>}</td>
+                    <th>
+                        <button
+                            disabled={ file.index === songQueue[selectedSongIndex] }
+                            onClick={ () => initSongQueue(index, songsList) }
+                        >
+                            { file.title !== '' ? file.title : file.filename }
+                        </button>
+                    </th>
+                    <td>
+                        { file.album !== -1 && <button
+                            disabled={ selectedAlbumIndex === file.album }
+                            onClick={ () => setSelectedAlbumIndex(file.album) }
+                        >
+                            { albumsList[file.album].title }
+                        </button> }
+                    </td>
+                    <td>
+                        { file.artist !== -1 && <button
+                            disabled={ selectedArtistIndex === file.artist }
+                            onClick={ () => setSelectedArtistIndex(file.artist) }
+                        >
+                            { artistsList[file.artist] }
+                        </button> }
+                    </td>
                 </tr>
-            ))}
+            )) }
             </tbody>
         </table>
     </div>;
@@ -265,7 +308,7 @@ export default function App() {
     };
 
     useEffect(() => {
-        if (audioRef.current) {
+        if (audioRef.current && loadedSong) {
             audioRef.current.load();
             audioRef.current.play();
             audioRef.current.onended = () => {
@@ -278,6 +321,7 @@ export default function App() {
                 });
             };
         }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [loadedSong]);
 
     useEffect(() => {
@@ -298,41 +342,41 @@ export default function App() {
                 </audio>
             </div>
             { selectedAlbumIndex !== -1 && selectedArtistIndex === -1 && <AlbumScreen
-                albumsList={albumsList}
-                artistsList={artistsList}
-                initSongQueue={initSongQueue}
-                selectedAlbumIndex={selectedAlbumIndex}
-                selectedArtistIndex={selectedArtistIndex}
-                selectedSongIndex={selectedSongIndex}
-                setSelectedAlbumIndex={updateSelectedAlbumIndex}
-                setSelectedArtistIndex={setSelectedArtistIndex}
-                songQueue={songQueue}
-                songsList={songsList}
+                albumsList={ albumsList }
+                artistsList={ artistsList }
+                initSongQueue={ initSongQueue }
+                selectedAlbumIndex={ selectedAlbumIndex }
+                selectedArtistIndex={ selectedArtistIndex }
+                selectedSongIndex={ selectedSongIndex }
+                setSelectedAlbumIndex={ updateSelectedAlbumIndex }
+                setSelectedArtistIndex={ setSelectedArtistIndex }
+                songQueue={ songQueue }
+                songsList={ songsList }
             /> }
             { selectedAlbumIndex === -1 && selectedArtistIndex !== -1 && <ArtistScreen
-                albumsList={albumsList}
-                artistsList={artistsList}
-                selectedArtistIndex={selectedArtistIndex}
-                setSelectedAlbumIndex={updateSelectedAlbumIndex}
-                setSelectedArtistIndex={updateSelectedArtistIndex}
+                albumsList={ albumsList }
+                artistsList={ artistsList }
+                selectedArtistIndex={ selectedArtistIndex }
+                setSelectedAlbumIndex={ updateSelectedAlbumIndex }
+                setSelectedArtistIndex={ updateSelectedArtistIndex }
             /> }
             { selectedAlbumIndex === -1 && selectedArtistIndex === -1 && <div>
                 <nav>
-                    <button disabled={screen === 'songs'} onClick={ () => setScreen('songs') }>Songs</button>
-                    <button disabled={screen === 'albums'} onClick={ () => setScreen('albums') }>Albums</button>
+                    <button disabled={ screen === 'songs' } onClick={ () => setScreen('songs') }>Songs</button>
+                    <button disabled={ screen === 'albums' } onClick={ () => setScreen('albums') }>Albums</button>
                 </nav>
-                { screen === 'albums' && <AlbumList albumsList={albumsList} artistsList={artistsList} /> }
+                { screen === 'albums' && <AlbumList albumsList={ albumsList } artistsList={ artistsList } /> }
                 { screen === 'songs' && <SongList
-                    albumsList={albumsList}
-                    artistsList={artistsList}
-                    initSongQueue={initSongQueue}
-                    selectedAlbumIndex={selectedAlbumIndex}
-                    selectedArtistIndex={selectedArtistIndex}
-                    selectedSongIndex={selectedSongIndex}
-                    setSelectedAlbumIndex={updateSelectedAlbumIndex}
-                    setSelectedArtistIndex={updateSelectedArtistIndex}
-                    songsList={songsList}
-                    songQueue={songQueue}
+                    albumsList={ albumsList }
+                    artistsList={ artistsList }
+                    initSongQueue={ initSongQueue }
+                    selectedAlbumIndex={ selectedAlbumIndex }
+                    selectedArtistIndex={ selectedArtistIndex }
+                    selectedSongIndex={ selectedSongIndex }
+                    setSelectedAlbumIndex={ updateSelectedAlbumIndex }
+                    setSelectedArtistIndex={ updateSelectedArtistIndex }
+                    songsList={ songsList }
+                    songQueue={ songQueue }
                 /> }
             </div> }
             <div>
