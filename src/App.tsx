@@ -1,31 +1,41 @@
 import { useEffect, useRef, useState } from 'react';
 
-function generatePictureUrl(picture) {
-    const bytes = new Uint8Array(picture.data);
-    const blob = new Blob([bytes], { type: picture.format });
-    return URL.createObjectURL(blob);
-}
+type LibraryProps = {
+    albumsList: Album[];
+    artistsList: string[];
+    initSongQueue: (index: number, list: Song[]) => void;
+    selectedAlbumIndex: number;
+    setSelectedAlbumIndex: (index: number) => void;
+    selectedArtistIndex: number;
+    setSelectedArtistIndex: (index: number) => void;
+    selectedSongIndex: number;
+    songQueue: number[];
+    songsList: Song[];
+};
 
-function bytesToBase64(bytes) {
+type ArtistScreenProps = Pick<LibraryProps, 'albumsList' | 'artistsList' | 'selectedArtistIndex' | 'setSelectedAlbumIndex' | 'setSelectedArtistIndex'>;
+type AlbumListProps = Pick<LibraryProps, 'albumsList' | 'artistsList'>;
+
+function bytesToBase64(bytes: Uint8Array) {
     const chunkSize = 0x8000; // 32KB chunks
     let binary = '';
     for (let i = 0; i < bytes.length; i += chunkSize) {
-        binary += String.fromCharCode.apply(null, bytes.subarray ? bytes.subarray(i, i + chunkSize) : bytes.slice(i, i + chunkSize));
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
     }
     return btoa(binary);
 }
 
-function ArtistScreen(props) {
+function ArtistScreen(props: ArtistScreenProps) {
     const {
+        albumsList,
         artistsList,
         selectedArtistIndex,
-        albumsList,
         setSelectedAlbumIndex,
         setSelectedArtistIndex,
     } = props;
 
     const artist = artistsList[selectedArtistIndex];
-    const albums = albumsList.filter(album => album.artist === selectedArtistIndex).sort((a, b) => (a.year || 0) - (b.year || 0));
+    const albums = albumsList.filter(album => album.artist === selectedArtistIndex).sort((a, b) => Number(a.year || 0) - Number(b.year || 0));
 
     return <div>
         <h2>{ artist }</h2>
@@ -44,19 +54,18 @@ function ArtistScreen(props) {
     </div>;
 }
 
-function AlbumScreen(props) {
+function AlbumScreen(props: LibraryProps) {
     const {
         albumsList,
-        selectedAlbumIndex,
-        setSelectedAlbumIndex,
-        songsList,
-        selectedSongIndex,
-        setSelectedSongIndex,
-        songQueue,
-        initSongQueue,
         artistsList,
-        setSelectedArtistIndex,
+        initSongQueue,
+        selectedAlbumIndex,
         selectedArtistIndex,
+        selectedSongIndex,
+        setSelectedAlbumIndex,
+        setSelectedArtistIndex,
+        songQueue,
+        songsList,
     } = props;
 
     const album = albumsList[selectedAlbumIndex];
@@ -66,27 +75,26 @@ function AlbumScreen(props) {
         <h2>{ album.title }</h2>
         <h3>{ album.artist !== -1 && artistsList[album.artist] }</h3>
         <div>{ album.year }</div>
-        <figure>
+        { album.picture && <figure>
             <img src={`data:${album.picture.format};base64,${album.picture.data}`} alt="Album Art" width="200" height="200" />
-        </figure>
+        </figure> }
         <SongList
-            songsList={trackList}
             albumsList={albumsList}
-            selectedSongIndex={selectedSongIndex}
-            setSelectedSongIndex={setSelectedSongIndex}
-            setSelectedAlbumIndex={setSelectedAlbumIndex}
-            selectedAlbumIndex={selectedAlbumIndex}
-            songQueue={songQueue}
-            initSongQueue={initSongQueue}
             artistsList={artistsList}
-            setSelectedArtistIndex={setSelectedArtistIndex}
+            initSongQueue={initSongQueue}
+            selectedAlbumIndex={selectedAlbumIndex}
             selectedArtistIndex={selectedArtistIndex}
+            selectedSongIndex={selectedSongIndex}
+            setSelectedAlbumIndex={setSelectedAlbumIndex}
+            setSelectedArtistIndex={setSelectedArtistIndex}
+            songQueue={songQueue}
+            songsList={trackList}
         />
         <button onClick={ () => setSelectedAlbumIndex(-1) }>Back to Library</button>
     </div>;
 }
 
-function AlbumList(props) {
+function AlbumList(props: AlbumListProps) {
     const { albumsList, artistsList } = props;
 
     return <div>
@@ -102,18 +110,18 @@ function AlbumList(props) {
     </div>;
 }
 
-function SongList(props) {
+function SongList(props: LibraryProps) {
     const {
-        songsList,
         albumsList,
-        selectedSongIndex,
-        songQueue,
-        initSongQueue,
-        setSelectedAlbumIndex,
-        selectedAlbumIndex,
         artistsList,
-        setSelectedArtistIndex,
+        initSongQueue,
+        selectedAlbumIndex,
         selectedArtistIndex,
+        selectedSongIndex,
+        setSelectedAlbumIndex,
+        setSelectedArtistIndex,
+        songQueue,
+        songsList,
     } = props;
 
     return <div>
@@ -141,31 +149,31 @@ function SongList(props) {
 }
 
 export default function App() {
-    const [songsList, setSongsList] = useState([]);
-    const [albumsList, setAlbumsList] = useState([]);
-    const [artistsList, setArtistsList] = useState([]);
+    const [songsList, setSongsList] = useState<Song[]>([]);
+    const [albumsList, setAlbumsList] = useState<Album[]>([]);
+    const [artistsList, setArtistsList] = useState<string[]>([]);
     const [openedDir, setOpenedDir] = useState('');
-    const [loadedSong, setLoadedSong] = useState(null);
+    const [loadedSong, setLoadedSong] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [selectedSongIndex, setSelectedSongIndex] = useState(-1);
     const [screen, setScreen] = useState('songs');
     const [selectedAlbumIndex, setSelectedAlbumIndex] = useState(-1);
     const [selectedArtistIndex, setSelectedArtistIndex] = useState(-1);
-    const [songQueue, setSongQueue] = useState([]);
-    const audioRef = useRef(null);
+    const [songQueue, setSongQueue] = useState<number[]>([]);
+    const audioRef = useRef<HTMLAudioElement>(null);
 
-    const initSongQueue = (index, list) => {
+    const initSongQueue = (index: number, list: Song[]) => {
         setSongQueue(list.slice(index).map(song => song.index));
         setSelectedSongIndex(0);
         loadSong(list[index].filename);
     };
 
-    const updateSelectedAlbumIndex = (index) => {
+    const updateSelectedAlbumIndex = (index: number) => {
         setSelectedAlbumIndex(index);
         setSelectedArtistIndex(-1);
     };
 
-    const updateSelectedArtistIndex = (index) => {
+    const updateSelectedArtistIndex = (index: number) => {
         setSelectedArtistIndex(index);
         setSelectedAlbumIndex(-1);
     };
@@ -216,7 +224,7 @@ export default function App() {
                 albums.push({
                     title: data.album,
                     artist: artistIndex,
-                    year: data.year,
+                    year: data.year || null,
                     picture: data.picture !== null && data.picture !== undefined ? {
                         data: bytesToBase64(data.picture.data),
                         format: data.picture.format,
@@ -233,7 +241,7 @@ export default function App() {
                 title: data.title || '',
                 album: albumIndex,
                 artist: artistIndex,
-                year: data.year || null,
+                    year: data.year || null,
             });
         }
 
@@ -243,7 +251,7 @@ export default function App() {
         setIsLoading(false);
     };
 
-    const loadSong = async (file) => {
+    const loadSong = async (file: string) => {
         if (loadedSong) {
             URL.revokeObjectURL(loadedSong);
             setLoadedSong(null);
@@ -262,8 +270,8 @@ export default function App() {
             audioRef.current.play();
             audioRef.current.onended = () => {
                 setSelectedSongIndex(selectedSongIndex => {
-                    const nextIndex = selectedSongIndex < songQueue.length - 1 ? selectedSongIndex + 1 : null;
-                    if (nextIndex !== null) {
+                    const nextIndex = selectedSongIndex < songQueue.length - 1 ? selectedSongIndex + 1 : -1;
+                    if (nextIndex !== -1) {
                         loadSong(songsList[songQueue[nextIndex]].filename);
                     }
                     return nextIndex;
@@ -285,27 +293,26 @@ export default function App() {
         { songsList.length > 0 && <div>
             <div>
                 <audio controls ref={ audioRef }>
-                    <source src={ loadedSong } type="audio/mpeg" />
+                    <source src={ loadedSong || undefined } type="audio/mpeg" />
                     Your browser does not support the audio element.
                 </audio>
             </div>
             { selectedAlbumIndex !== -1 && selectedArtistIndex === -1 && <AlbumScreen
                 albumsList={albumsList}
-                selectedAlbumIndex={selectedAlbumIndex}
-                setSelectedAlbumIndex={updateSelectedAlbumIndex}
-                songsList={songsList}
-                selectedSongIndex={selectedSongIndex}
-                setSelectedSongIndex={setSelectedSongIndex}
-                songQueue={songQueue}
-                initSongQueue={initSongQueue}
                 artistsList={artistsList}
-                setSelectedArtistIndex={setSelectedArtistIndex}
+                initSongQueue={initSongQueue}
+                selectedAlbumIndex={selectedAlbumIndex}
                 selectedArtistIndex={selectedArtistIndex}
+                selectedSongIndex={selectedSongIndex}
+                setSelectedAlbumIndex={updateSelectedAlbumIndex}
+                setSelectedArtistIndex={setSelectedArtistIndex}
+                songQueue={songQueue}
+                songsList={songsList}
             /> }
             { selectedAlbumIndex === -1 && selectedArtistIndex !== -1 && <ArtistScreen
+                albumsList={albumsList}
                 artistsList={artistsList}
                 selectedArtistIndex={selectedArtistIndex}
-                albumsList={albumsList}
                 setSelectedAlbumIndex={updateSelectedAlbumIndex}
                 setSelectedArtistIndex={updateSelectedArtistIndex}
             /> }
@@ -316,17 +323,16 @@ export default function App() {
                 </nav>
                 { screen === 'albums' && <AlbumList albumsList={albumsList} artistsList={artistsList} /> }
                 { screen === 'songs' && <SongList
-                    songsList={songsList}
                     albumsList={albumsList}
-                    selectedSongIndex={selectedSongIndex}
-                    setSelectedSongIndex={setSelectedSongIndex}
-                    setSelectedAlbumIndex={updateSelectedAlbumIndex}
-                    selectedAlbumIndex={selectedAlbumIndex}
-                    songQueue={songQueue}
-                    initSongQueue={initSongQueue}
                     artistsList={artistsList}
-                    setSelectedArtistIndex={updateSelectedArtistIndex}
+                    initSongQueue={initSongQueue}
+                    selectedAlbumIndex={selectedAlbumIndex}
                     selectedArtistIndex={selectedArtistIndex}
+                    selectedSongIndex={selectedSongIndex}
+                    setSelectedAlbumIndex={updateSelectedAlbumIndex}
+                    setSelectedArtistIndex={updateSelectedArtistIndex}
+                    songsList={songsList}
+                    songQueue={songQueue}
                 /> }
             </div> }
             <div>

@@ -1,4 +1,4 @@
-import { app, dialog, ipcMain, BrowserWindow } from 'electron';
+import { app, dialog, ipcMain, BrowserWindow, type IpcMainInvokeEvent } from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
 import fs from 'fs';
@@ -30,7 +30,7 @@ const createWindow = () => {
   mainWindow.webContents.openDevTools();
 };
 
-const exportData = async (_event, data) => {
+const exportData = async (_event: IpcMainInvokeEvent, data: unknown) => {
 	const result = await dialog.showSaveDialog({
 		title: 'Export Data',
 		defaultPath: 'data.json',
@@ -75,13 +75,13 @@ const openDir = async () => {
     }
 };
 
-const loadSong = async (_event, dir, file) => {
+const loadSong = async (_event: IpcMainInvokeEvent, dir: string, file: string) => {
     const filePath = path.join(dir, file);
     const data = await fs.promises.readFile(filePath);
     return data;
 };
 
-const loadSongMetadata = async (_event, dir, file) => {
+const loadSongMetadata = async (_event: IpcMainInvokeEvent, dir: string, file: string): Promise<SongMetadata> => {
 	try {
 		const filePath = path.join(dir, file);
 		const metadata = await parseFile(filePath);
